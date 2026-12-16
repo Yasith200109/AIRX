@@ -4,7 +4,7 @@
 
 AIRX is an Android companion app project aiming to provide a unified experience for Apple AirPods across supported models.
 
-> **Project status:** Early development / foundation phase. Hardware features and protocol support are model-dependent and must be validated on real devices.
+> **Project status:** Phase 01 foundation committed. Bluetooth and accessory features are not implemented yet; hardware support must be validated on real devices.
 
 ## Project goals
 - Discover and identify supported AirPods over Bluetooth.
@@ -23,7 +23,7 @@ The compatibility registry is intended to cover AirPods (1st, 2nd, and 3rd gener
 - MVVM with clean architecture boundaries
 - Gradle and GitHub Actions
 
-The exact Android minimum SDK and protocol implementation will be finalized after initial device-discovery and compatibility research.
+The initial app targets Android 8.0 (API 26) and compiles against Android 15 (API 35). This is a starting baseline and may be raised as platform requirements are validated.
 
 ## Repository layout
 - app/ — Android application
@@ -38,7 +38,7 @@ The exact Android minimum SDK and protocol implementation will be finalized afte
 AIRX cannot add physical capabilities that an AirPods model does not contain. For example, ANC controls are relevant only to models with ANC hardware. Android version, firmware, Bluetooth behavior, and protocol availability may also limit individual features.
 
 ## Development
-The Android Studio project and build workflow will be added as the foundation phase progresses. See docs/roadmap.md for planned milestones.
+Open this repository in Android Studio as a Gradle project. GitHub Actions builds the debug APK and runs JVM unit tests on pushes and pull requests. See docs/roadmap.md for planned milestones.
 
 ## Credits
 Developed by **Yasith Dissanayake**.
