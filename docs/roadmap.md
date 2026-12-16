@@ -30,10 +30,16 @@ This roadmap is staged so that each feature is backed by device and protocol val
 - [ ] Validate model recognition and capability assumptions on physical AirPods hardware
 
 ## Phase 04 — Core companion features
-- [ ] Battery reporting (left / right / case where available)
-- [ ] Ear detection where exposed by the device
-- [ ] Noise-control modes on compatible hardware
-- [ ] Connection status and device information
+- [x] Add a live Android Bluetooth ACL connection-event monitor (transport connection only)
+- [x] Add companion status models for left / right / case battery, ear detection, and noise-control modes
+- [x] Add UI states that clearly show unavailable / unverified data instead of fabricated values
+- [x] Add validation tests for unknown defaults and battery percentage bounds
+- [ ] Decode real left / right / case battery values from a verified AirPods protocol
+- [ ] Decode ear-detection state from a verified device report
+- [ ] Send and verify noise-control commands on compatible physical AirPods
+- [ ] Validate live connection, battery, ear detection, and noise-control behavior on physical devices
+
+**Phase 04 implementation note:** Android ACL broadcasts provide transport-level connection events, not proof that the AirPods accessory protocol is active. Android's public Bluetooth APIs do not provide a universal per-earbud/case battery API. AIRX therefore displays unknown battery / ear / noise-control states until a model-specific decoder and command path are evidenced and tested.
 
 ## Phase 05 — Advanced features
 - [ ] Controls and gesture support where technically possible
