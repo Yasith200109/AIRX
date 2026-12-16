@@ -1,6 +1,7 @@
 package com.yasith.airx
 
 import com.yasith.airx.device.BatterySnapshot
+import com.yasith.airx.device.CompanionFeatureStatus
 import com.yasith.airx.device.EarDetectionState
 import com.yasith.airx.device.NoiseControlMode
 import org.junit.Assert.*
@@ -22,8 +23,16 @@ class CompanionStatusTest {
         } catch (_: IllegalArgumentException) { }
     }
 
-    @Test fun unverifiedControlsDefaultToUnknown() {
-        assertEquals(EarDetectionState.UNKNOWN, EarDetectionState.UNKNOWN)
-        assertEquals(NoiseControlMode.UNKNOWN, NoiseControlMode.UNKNOWN)
+    @Test fun unverifiedCompanionFeaturesDefaultToUnknown() {
+        val status = CompanionFeatureStatus()
+        assertEquals(EarDetectionState.UNKNOWN, status.earDetection)
+        assertEquals(NoiseControlMode.UNKNOWN, status.noiseControl)
+        assertFalse(status.battery.hasAnyReading)
+    }
+
+    @Test fun validBatteryPercentagesAreAccepted() {
+        val battery = BatterySnapshot(leftPercent = 87, rightPercent = 91, casePercent = 64, source = "test")
+        assertTrue(battery.hasAnyReading)
+        assertEquals(87, battery.leftPercent)
     }
 }
