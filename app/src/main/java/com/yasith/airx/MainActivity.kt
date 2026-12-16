@@ -18,14 +18,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yasith.airx.bluetooth.*
 import com.yasith.airx.device.BatterySnapshot
+import com.yasith.airx.device.LastConnectedDevice
+import com.yasith.airx.device.LastConnectedStore
+import com.yasith.airx.notification.AirXNotificationManager
+import java.text.DateFormat
+import java.util.Date
 
 class MainActivity : ComponentActivity() {
     private val devices = mutableStateListOf<DiscoveredBluetoothDevice>()
     private val connections = mutableStateListOf<BluetoothConnectionSnapshot>()
     private var status by mutableStateOf("Ready to scan.")
     private var permissionMessage by mutableStateOf<String?>(null)
+    private var lastConnected by mutableStateOf<LastConnectedDevice?>(null)
     private lateinit var discovery: BluetoothDiscoveryManager
     private lateinit var connectionMonitor: BluetoothConnectionMonitor
+    private lateinit var lastConnectedStore: LastConnectedStore
+    private lateinit var notifications: AirXNotificationManager
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.values.all { it }) {
@@ -37,9 +45,16 @@ class MainActivity : ComponentActivity() {
             status = "Permission not granted."
         }
     }
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            status = if (granted) "Connection notifications enabled." else "Notifications remain disabled."
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lastConnectedStore = LastConnectedStore(this)
+        lastConnected = lastConnectedStore.read()
+        notifications = AirXNotificationManager(this)
         discovery = BluetoothDiscoveryManager(this, { found ->
             runOnUiThread { devices.clear(); devices.addAll(found) }
         }, { message -> runOnUiThread { status = message } })
@@ -47,6 +62,11 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 connections.removeAll { it.address == snapshot.address }
                 connections.add(0, snapshot)
+                if (snapshot.connected) {
+                    lastConnectedStore.save(snapshot.name)
+                    lastConnected = lastConnectedStore.read()
+                }
+                notifications.showConnection(snapshot.name, snapshot.connected)
             }
         }
         setContent {
@@ -55,7 +75,7 @@ class MainActivity : ComponentActivity() {
                     Column(Modifier.fillMaxSize().padding(22.dp)) {
                         Text("AIRX", fontSize = 38.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text("Your AirPods. Unlocked.", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(22.dp))
+                        Spacer(Modifier.height(18.dp))
                         Text("Companion status", style = MaterialTheme.typography.headlineSmall)
                         Spacer(Modifier.height(8.dp))
                         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
@@ -66,42 +86,50 @@ class MainActivity : ComponentActivity() {
                                 HorizontalDivider()
                                 Text("Ear detection: Not available yet")
                                 Text("Noise control: Protocol not validated")
-                                Text("AIRX will not display invented battery values or claim unverified controls.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Gesture controls / Adaptive Audio / Conversation Awareness: Not validated for Android.")
                             }
                         }
-                        Spacer(Modifier.height(18.dp))
+                        Spacer(Modifier.height(14.dp))
+                        Text("Last connected", style = MaterialTheme.typography.titleLarge)
+                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(lastConnected?.name ?: "No recent connection recorded", fontWeight = FontWeight.SemiBold)
+                                Text(lastConnected?.let {
+                                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it.timestampMillis))
+                                } ?: "AIRX records Bluetooth connection events on this phone.", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = ::requestNotificationPermission) { Text("Enable notifications") }
+                        }
+                        Spacer(Modifier.height(12.dp))
                         Text("Bluetooth connection", style = MaterialTheme.typography.titleLarge)
                         if (connections.isEmpty()) {
                             Text("No connection events observed in this session.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else {
-                            connections.forEach { connection ->
-                                Text(
-                                    connection.name + if (connection.connected) " · Connected" else " · Disconnected",
-                                    color = if (connection.connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            connections.take(4).forEach { connection ->
+                                Text(connection.name + if (connection.connected) " · Connected" else " · Disconnected",
+                                    color = if (connection.connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(connection.detail, style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                        Spacer(Modifier.height(18.dp))
+                        Spacer(Modifier.height(14.dp))
                         Text("Bluetooth discovery", style = MaterialTheme.typography.headlineSmall)
-                        Spacer(Modifier.height(6.dp))
                         Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         permissionMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(onClick = ::requestScanPermissions) { Text("Scan devices") }
                             OutlinedButton(onClick = { discovery.stopScan() }) { Text("Stop") }
                         }
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(12.dp))
                         if (devices.isEmpty()) {
                             Text("No devices discovered yet. Keep your AirPods nearby and scan again.")
                         } else {
                             Text(devices.size.toString() + " device(s)")
                             Spacer(Modifier.height(8.dp))
-                            LazyColumn(
-                                modifier = Modifier.weight(1f, fill = true),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
+                            LazyColumn(Modifier.weight(1f, fill = true), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(devices, key = { it.address }) { device ->
                                     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                                         Column(Modifier.padding(14.dp)) {
@@ -119,12 +147,21 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(12.dp))
+                        Text("Add the AIRX Companion widget from your phone's home-screen widget picker.", style = MaterialTheme.typography.bodySmall)
                         Text("Developed by Yasith Dissanayake", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                status = "Connection notifications are enabled."
+            } else notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else status = "Connection notifications are available on this Android version."
     }
 
     private fun requestScanPermissions() {
