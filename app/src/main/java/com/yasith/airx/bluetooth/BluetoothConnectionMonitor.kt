@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.core.content.ContextCompat
 
 data class BluetoothConnectionSnapshot(
     val address: String,
@@ -87,7 +86,7 @@ class BluetoothConnectionMonitor(
 
     private fun hasConnectPermission(): Boolean =
         Build.VERSION.SDK_INT < 31 ||
-            ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+            appContext.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
     @Suppress("DEPRECATION")
     private fun getBluetoothDevice(intent: Intent): BluetoothDevice? =
