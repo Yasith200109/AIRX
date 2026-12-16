@@ -11,16 +11,18 @@ This roadmap is staged so that each feature is backed by device and protocol val
 - [x] Add AIRX app identity, dark Material 3 theme, and initial Compose screen
 
 ## Phase 02 — Bluetooth discovery
-- [ ] Implement permission handling by Android version
-- [ ] Scan for nearby Bluetooth devices
-- [ ] Identify likely AirPods devices without relying on names alone
-- [ ] Add connection and disconnection state handling
-- [ ] Add privacy-conscious device logging
+- [x] Implement Android-version-aware permissions (Android 12+ Nearby Devices; Android 8–11 location permission)
+- [x] Scan for nearby Bluetooth LE devices
+- [x] Include already-paired Bluetooth devices
+- [x] Identify candidates using Apple manufacturer ID and a lower-confidence AirPods-name hint
+- [x] Add scan timeout, stop handling, and scanner error states
+- [x] Display discovered devices without persistent device logging
+- [ ] Validate live discovery and connection-state behavior on physical devices
 
 ## Phase 03 — Protocol research and device abstraction
 - [ ] Document publicly observable Bluetooth behavior
 - [ ] Define protocol transport interfaces
-- [ ] Investigate available accessory communication channels
+- [ ] Investigate accessory communication channels
 - [ ] Build a model registry and capability resolver
 - [ ] Record confidence and test status for each capability
 
