@@ -41,11 +41,16 @@ This roadmap is staged so that each feature is backed by device and protocol val
 
 **Phase 04 implementation note:** Android ACL broadcasts provide transport-level connection events, not proof that the AirPods accessory protocol is active. Android's public Bluetooth APIs do not provide a universal per-earbud/case battery API. AIRX therefore displays unknown battery / ear / noise-control states until a model-specific decoder and command path are evidenced and tested.
 
-## Phase 05 — Advanced features
-- [ ] Controls and gesture support where technically possible
-- [ ] Adaptive / awareness features where supported
-- [ ] Notification and widget experience
-- [ ] Last-connected information with explicit Android permissions
+## Phase 05 — Advanced companion experience
+- [x] Persist last Bluetooth-connected accessory name and timestamp locally
+- [x] Add opt-in Android 13+ notification permission and connection/disconnection notifications
+- [x] Add a home-screen widget for last connection and honest battery-unavailable state
+- [x] Surface gesture / Adaptive Audio / Conversation Awareness validation status without claiming unsupported control
+- [ ] Implement model-specific gesture / noise-control commands after protocol evidence and physical validation
+- [ ] Implement Adaptive Audio / Conversation Awareness only if a verified Android-compatible command path exists
+- [ ] Validate notification behavior, widget refresh, and last-connected tracking on physical devices
+
+**Phase 05 implementation note:** Notifications report Android Bluetooth transport events only; they do not confirm an AirPods proprietary session. Last-connected metadata is stored locally in app-private preferences. The widget deliberately reports battery as unavailable until a verified decoder exists. Gesture and awareness controls remain unimplemented because AIRX has not yet validated a reliable Android command path.
 
 ## Phase 06 — Validation
 - [ ] Test across AirPods generations
