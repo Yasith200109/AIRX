@@ -20,7 +20,9 @@ class DeviceCapabilityResolverTest {
 
     @Test fun unknownModelDoesNotAssumeHardwareCapabilities() {
         val result = DeviceCapabilityResolver.resolve(AirPodsModel.UNKNOWN)
-        assertEquals(HardwareSupport.UNKNOWN, result.getValue(CapabilityFeature.NOISE_CONTROL).hardware)
+        val noise = result.getValue(CapabilityFeature.NOISE_CONTROL)
+        assertEquals(HardwareSupport.UNKNOWN, noise.hardware)
+        assertEquals(CapabilityAvailability.NOT_TESTED, noise.availability)
     }
 
     @Test fun modelRegistryRecognizesProThreeAliasAsUnverifiedNameMatch() {
