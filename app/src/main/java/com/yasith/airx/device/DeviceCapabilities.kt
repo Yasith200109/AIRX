@@ -25,7 +25,10 @@ object DeviceCapabilityResolver {
             ),
             CapabilityFeature.NOISE_CONTROL to DeviceCapability(
                 if (hasAnc) HardwareSupport.PRESENT else if (model == AirPodsModel.UNKNOWN) HardwareSupport.UNKNOWN else HardwareSupport.ABSENT,
-                if (hasAnc) CapabilityAvailability.EXPERIMENTAL else CapabilityAvailability.BLOCKED,
+                when (model) {
+                    AirPodsModel.UNKNOWN -> CapabilityAvailability.NOT_TESTED
+                    else -> if (hasAnc) CapabilityAvailability.EXPERIMENTAL else CapabilityAvailability.BLOCKED
+                },
                 if (hasAnc) "Hardware supports noise control; Android command path remains experimental."
                 else "This model family has no ANC/noise-control hardware, or the model is not identified."
             ),
