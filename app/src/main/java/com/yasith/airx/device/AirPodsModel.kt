@@ -33,7 +33,7 @@ object AirPodsModelRegistry {
         AirPodsModel.AIRPODS_3 to listOf("airpods 3", "airpods (3rd generation)", "airpods gen 3"),
         AirPodsModel.AIRPODS_4_ANC to listOf("airpods 4 anc", "airpods 4 with anc"),
         AirPodsModel.AIRPODS_4 to listOf("airpods 4"),
-        AirPodsModel.AIRPODS_PRO_1 to listOf("airpods pro", "airpods pro 1", "airpods pro (1st generation)"),
+        AirPodsModel.AIRPODS_PRO_1 to listOf("airpods pro 1", "airpods pro (1st generation)"),
         AirPodsModel.AIRPODS_PRO_2 to listOf("airpods pro 2", "airpods pro (2nd generation)"),
         AirPodsModel.AIRPODS_PRO_3 to listOf("airpods pro 3"),
         AirPodsModel.AIRPODS_MAX_2 to listOf("airpods max 2", "airpods max (2nd generation)"),
@@ -43,9 +43,10 @@ object AirPodsModelRegistry {
     fun resolveBluetoothName(name: String?): ModelMatch {
         val normalized = name.orEmpty().trim().lowercase()
         if (normalized.isBlank()) return unknown("Bluetooth name is empty.")
-        val match = aliases.entries
+        val exactMatch = aliases.entries.firstOrNull { (_, values) -> values.any { normalized == it } }
+        val match = exactMatch ?: aliases.entries
             .sortedByDescending { (_, values) -> values.maxOfOrNull(String::length) ?: 0 }
-            .firstOrNull { (_, values) -> values.any { normalized == it || normalized.contains(it) } }
+            .firstOrNull { (_, values) -> values.any { normalized.contains(it) } }
         return if (match != null) {
             ModelMatch(match.key, ModelMatchConfidence.NAME_ALIAS,
                 "Bluetooth name matched a model alias; exact hardware identity is not verified.")
