@@ -6,9 +6,9 @@ This roadmap is staged so that each feature is backed by device and protocol val
 - [x] Create public GitHub repository
 - [x] Define project scope and architecture direction
 - [x] Document model coverage principles
-- [ ] Create Android Studio / Gradle project
-- [ ] Add CI workflow and baseline build
-- [ ] Add app identity, theme, and navigation shell
+- [x] Create Android Studio / Gradle project
+- [x] Add CI workflow and baseline build configuration
+- [x] Add AIRX app identity, dark Material 3 theme, and initial Compose screen
 
 ## Phase 02 — Bluetooth discovery
 - [ ] Implement permission handling by Android version
