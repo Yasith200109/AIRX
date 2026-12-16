@@ -20,11 +20,14 @@ This roadmap is staged so that each feature is backed by device and protocol val
 - [ ] Validate live discovery and connection-state behavior on physical devices
 
 ## Phase 03 — Protocol research and device abstraction
-- [ ] Document publicly observable Bluetooth behavior
-- [ ] Define protocol transport interfaces
-- [ ] Investigate accessory communication channels
-- [ ] Build a model registry and capability resolver
-- [ ] Record confidence and test status for each capability
+- [x] Document publicly observable Bluetooth behavior and Android platform constraints
+- [x] Define protocol transport interfaces without assuming proprietary channel access
+- [x] Investigate accessory communication channels and document evidence gaps
+- [x] Build an extensible AirPods model registry
+- [x] Add hardware capability resolver with conservative unknown-model behavior
+- [x] Separate hardware support from implementation / validation status
+- [x] Add unit tests for model resolution and capability decisions
+- [ ] Validate model recognition and capability assumptions on physical AirPods hardware
 
 ## Phase 04 — Core companion features
 - [ ] Battery reporting (left / right / case where available)
