@@ -94,7 +94,10 @@ class MainActivity : ComponentActivity() {
                                 Text("Ear detection: " + telemetry.earDetection.displayLabel())
                                 Text("Noise control: " + telemetry.noiseControl.displayLabel())
                                 Text("Controls are read-only; AIRX does not send unverified mode commands.")
+                                Text("Controls are read-only; AIRX does not send unverified mode commands.")
                                 Text("Gesture controls / Adaptive Audio / Conversation Awareness: Not validated for Android.")
+                                telemetry.lastIgnoredPacket?.let { Text("Last packet ignored: " + it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                                Text("Live telemetry source: " + telemetry.source, style = MaterialTheme.typography.labelSmall)
                                 telemetry.lastIgnoredPacket?.let { Text("Last packet ignored: " + it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                                 Text("Live telemetry source: " + telemetry.source, style = MaterialTheme.typography.labelSmall)
                             }
