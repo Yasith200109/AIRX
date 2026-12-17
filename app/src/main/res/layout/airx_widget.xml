@@ -1,40 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="14dp"
-    android:background="#20212A">
+    android:padding="16dp"
+    android:background="@drawable/airx_widget_background">
     <TextView
         android:id="@+id/widget_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="AIRX"
-        android:textColor="#FFFFFF"
+        android:textColor="#AAB8FF"
         android:textStyle="bold"
-        android:textSize="18sp" />
+        android:letterSpacing="0.12"
+        android:textSize="17sp" />
     <TextView
         android:id="@+id/widget_device"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="No recent device"
-        android:textColor="#FFFFFF"
+        android:textColor="#F4F6FC"
+        android:textStyle="bold"
         android:textSize="15sp"
-        android:layout_marginTop="6dp" />
+        android:layout_marginTop="8dp" />
     <TextView
         android:id="@+id/widget_detail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Connect an accessory to see recent activity"
-        android:textColor="#C5C6D0"
+        android:textColor="#A8B4C8"
         android:textSize="11sp"
         android:layout_marginTop="3dp" />
     <TextView
         android:id="@+id/widget_battery"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Battery · Not available"
-        android:textColor="#C5C6D0"
-        android:textSize="12sp"
-        android:layout_marginTop="8dp" />
+        android:text="BATTERY  ·  Waiting for verified data"
+        android:textColor="#79DFC1"
+        android:textStyle="bold"
+        android:textSize="10sp"
+        android:layout_marginTop="12dp" />
 </LinearLayout>
