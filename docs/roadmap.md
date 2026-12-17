@@ -59,7 +59,7 @@ This roadmap separates code completion from real-device verification. A feature 
 - [ ] Capture Pro 3 traffic and determine whether this transport is applicable
 - [ ] Integrate verified transport events with the existing AAP decoder
 
-**Phase 07 status:** implementation foundation and automated tests are complete. Actual AirPods AAP connectivity is not complete: Android's public createL2capChannel() API is LE-only and requires a remote dynamic PSM. It is not a replacement for the community-researched Classic AAP L2CAP channel (commonly referenced as PSM 0x1001). No Pro 3 transport or packet capture has been verified.
+**Phase 07 status:** implementation foundation and automated tests are complete. Actual AirPods AAP connectivity is not complete: Android's public createL2capChannel() API is LE-only and requires a remote dynamic PSM. It is not a replacement for the community-researched Classic AAP L2CAP channel (commonly referenced as PSM 0x1001). No Pro 3 transport or packet capture has been verified. These tasks are intentionally deferred until after Phase 09.
 
 ## Phase 08 — Live telemetry and device controls
 - [x] Add a telemetry state controller that applies decoded events to observable app state
@@ -78,11 +78,17 @@ This roadmap separates code completion from real-device verification. A feature 
 **Phase 08 status:** the telemetry state pipeline, dashboard binding, and automated tests are implemented. This is not yet end-to-end live AirPods telemetry: Phase 07 has no verified AirPods transport, and no Pro 3 packet capture or command format has been validated. The dashboard therefore remains in an explicit waiting/unavailable state until verified packets are supplied. No noise-control commands are sent.
 
 ## Phase 09 — Universal compatibility
-- [ ] Validate AirPods 1 / 2 / 3 / 4 / 4 ANC
-- [ ] Validate AirPods Pro generations
-- [ ] Validate AirPods Max generations
+- [x] Maintain a model registry for AirPods 1 / 2 / 3 / 4 / 4 ANC, Pro generations, and Max generations
+- [x] Improve normalized alias matching and prevent generic / ambiguous names from guessing a generation
+- [x] Keep Bluetooth name matches explicitly classified as unverified hints
+- [x] Add exact model + firmware protocol profile registry with conservative no-fallback behavior
+- [x] Add unit tests for model-family aliases, ambiguous names, and firmware profile matching
+- [x] Document model compatibility, evidence levels, and Android/OEM test matrix
+- [ ] Validate every supported family on physical AirPods hardware
 - [ ] Test multiple Android OEMs and Android versions
-- [ ] Maintain model / firmware compatibility matrix
+- [ ] Add repeatable device/firmware regression evidence
+
+**Phase 09 status:** software compatibility foundation, model recognition tests, firmware profile gating, and compatibility documentation are implemented. Universal physical compatibility is not yet verified. The only protocol profile is a community-reference entry for AirPods Pro 2 USB-C firmware 7A305; it does not unlock live features.
 
 ## Phase 10 — Premium UI/UX
 - [ ] Redesign dashboard around connected-device state
