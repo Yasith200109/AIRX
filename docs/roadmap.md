@@ -1,14 +1,11 @@
 # AIRX Development Roadmap
 
-This roadmap is staged so that each feature is backed by device and protocol validation.
+This roadmap separates code completion from real-device verification. A feature is not supported merely because its UI, parser, or transport abstraction exists.
 
 ## Phase 01 — Project foundation
-- [x] Create public GitHub repository
-- [x] Define project scope and architecture direction
-- [x] Document model coverage principles
-- [x] Create Android Studio / Gradle project
-- [x] Add CI workflow and baseline build configuration
-- [x] Add AIRX app identity, dark Material 3 theme, and initial Compose screen
+- [x] Create public GitHub repository and project documentation
+- [x] Create Android Studio / Gradle project and CI baseline
+- [x] Add AIRX identity, dark Material 3 theme, and initial Compose screen
 
 ## Phase 02 — Bluetooth discovery
 - [x] Android-version-aware Bluetooth permissions
@@ -47,17 +44,50 @@ This roadmap is staged so that each feature is backed by device and protocol val
 - [x] Unit tests using published community sample packets
 - [x] Document protocol provenance and model / firmware limitations
 - [ ] Capture and validate real packets from AirPods Pro 3 on Samsung Note10+ (Android 12)
-- [ ] Establish reliable AAP transport on supported Android devices
 - [ ] Integrate verified live decoder events into the dashboard
-- [ ] Confirm battery / wear / ANC reports against physical state
 
-**Phase 06 note:** parser and fixture tests are implemented. This is not live AirPods protocol integration: no AAP transport or Pro 3 packet capture has been validated. The public sample reference is for AirPods Pro 2 (USB-C), firmware 7A305, and may not match Pro 3.
+**Phase 06 note:** parser and fixture tests are implemented. The public sample reference is for AirPods Pro 2 (USB-C), firmware 7A305; it does not prove Pro 3 compatibility.
 
-## Phase 07 — Release preparation
-- [ ] Accessibility and UI polish
+## Phase 07 — Live transport foundation
+- [x] Add Android public LE L2CAP CoC transport implementation (API 29+)
+- [x] Keep raw transport stream chunks separate from AAP packet framing
+- [x] Add explicit transport assessment for Classic AAP L2CAP vs LE CoC
+- [x] Unit-test API-level, PSM, and platform-restriction decisions
+- [x] Document Android public API limitation and avoid guessed PSM values
+- [ ] Discover a real dynamic LE PSM from a supported accessory, if applicable
+- [ ] Establish and verify an actual AirPods transport on physical hardware
+- [ ] Capture Pro 3 traffic and determine whether this transport is applicable
+- [ ] Integrate verified transport events with the existing AAP decoder
+
+**Phase 07 status:** implementation foundation and automated tests are complete. Actual AirPods AAP connectivity is not complete: Android's public createL2capChannel() API is LE-only and requires a remote dynamic PSM. It is not a replacement for the community-researched Classic AAP L2CAP channel (commonly referenced as PSM 0x1001). No Pro 3 transport or packet capture has been verified.
+
+## Phase 08 — Live telemetry and device controls
+- [ ] Connect verified transport to protocol framing and decoder
+- [ ] Live left / right / case battery readings
+- [ ] Live wear / ear detection
+- [ ] Noise-control mode commands and state confirmation
+- [ ] Model- and firmware-specific capability gating
+- [ ] Physical-device tests and regression fixtures
+
+## Phase 09 — Universal compatibility
+- [ ] Validate AirPods 1 / 2 / 3 / 4 / 4 ANC
+- [ ] Validate AirPods Pro generations
+- [ ] Validate AirPods Max generations
+- [ ] Test multiple Android OEMs and Android versions
+- [ ] Maintain model / firmware compatibility matrix
+
+## Phase 10 — Premium UI/UX
+- [ ] Redesign dashboard around connected-device state
+- [ ] Model-specific device presentation and battery visuals
+- [ ] Accessible states, animations, and error recovery
+- [ ] Refine widgets and notifications
+
+## Phase 11 — Release preparation
+- [ ] Accessibility and UI polish review
 - [ ] Privacy and permission review
 - [ ] Release signing and APK / AAB workflow
-- [ ] User documentation and release notes
+- [ ] User documentation, changelog, and release notes
+- [ ] Final compatibility and device test report
 
 ## Milestone policy
-A feature is not supported merely because its UI or parser exists. It must be implemented, tested on applicable hardware, and recorded in the compatibility matrix.
+A feature is marked verified only after repeatable tests on named hardware, Android version, and firmware. Parser fixtures, successful CI, or a Bluetooth name match alone do not qualify.
