@@ -12,7 +12,9 @@ This roadmap separates code completion from real-device verification. A feature 
 - [x] BLE scan and bonded-device listing
 - [x] Candidate identification using Apple manufacturer ID / name hint
 - [x] Scan timeout, stop handling, and scanner error states
-- [ ] Physical-device discovery validation
+- [x] Request location for BLE scan results on Android 12+ (CI pending physical check)
+- [x] Show RSSI, manufacturer data and service UUIDs for test evidence
+- [ ] Physical-device discovery validation (TEST 01, see physical-testing.md)
 
 ## Phase 03 — Protocol research and device abstraction
 - [x] Document Bluetooth behavior and Android platform constraints
