@@ -7,12 +7,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,10 +33,17 @@ import com.yasith.airx.device.NoiseControlMode
 import java.text.DateFormat
 import java.util.Date
 
+private val AirxBackground = androidx.compose.ui.graphics.Color(0xFF080B12)
+private val AirxSurface = androidx.compose.ui.graphics.Color(0xFF131A26)
+private val AirxSurfaceRaised = androidx.compose.ui.graphics.Color(0xFF1A2433)
+private val AirxAccent = androidx.compose.ui.graphics.Color(0xFF8B9CFF)
+private val AirxMint = androidx.compose.ui.graphics.Color(0xFF71E0C0)
+private val AirxMuted = androidx.compose.ui.graphics.Color(0xFF9AA8BC)
+
 class MainActivity : ComponentActivity() {
     private val devices = mutableStateListOf<DiscoveredBluetoothDevice>()
     private val connections = mutableStateListOf<BluetoothConnectionSnapshot>()
-    private var status by mutableStateOf("Ready to scan.")
+    private var status by mutableStateOf("Ready when you are.")
     private var permissionMessage by mutableStateOf<String?>(null)
     private var lastConnected by mutableStateOf<LastConnectedDevice?>(null)
     private val telemetryController = AirPodsTelemetryController()
@@ -46,7 +59,7 @@ class MainActivity : ComponentActivity() {
             connectionMonitor.start()
             discovery.startScan()
         } else {
-            permissionMessage = "AIRX needs Nearby Devices permission to scan Bluetooth accessories."
+            permissionMessage = "Nearby Devices permission is needed to scan Bluetooth accessories."
             status = "Permission not granted."
         }
     }
@@ -76,110 +89,32 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface(Modifier.fillMaxSize()) {
-                    Column(Modifier.fillMaxSize().padding(22.dp)) {
-                        Text("AIRX", fontSize = 38.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                        Text("Your AirPods. Unlocked.", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(18.dp))
-                        Text("Companion status", style = MaterialTheme.typography.headlineSmall)
-                        Spacer(Modifier.height(8.dp))
-                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Battery", fontWeight = FontWeight.SemiBold)
-                                Text("Left: " + percent(telemetry.battery.leftPercent) + "    Right: " + percent(telemetry.battery.rightPercent) + "    Case: " + percent(telemetry.battery.casePercent), style = MaterialTheme.typography.bodyMedium)
-                                Text(if (telemetry.battery.hasAnyReading) telemetry.battery.source else telemetry.battery.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                HorizontalDivider()
-                                Text("Ear detection: " + telemetry.earDetection.displayLabel())
-                                Text("Noise control: " + telemetry.noiseControl.displayLabel())
-                                Text("Controls are read-only; AIRX does not send unverified mode commands.")
-                                Text("Gesture controls / Adaptive Audio / Conversation Awareness: Not validated for Android.")
-                                telemetry.lastIgnoredPacket?.let { Text("Last packet ignored: " + it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                                Text("Live telemetry source: " + telemetry.source, style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Text("Last connected", style = MaterialTheme.typography.titleLarge)
-                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(lastConnected?.name ?: "No recent connection recorded", fontWeight = FontWeight.SemiBold)
-                                Text(lastConnected?.let {
-                                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it.timestampMillis))
-                                } ?: "AIRX records Bluetooth connection events on this phone.", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = ::requestNotificationPermission) { Text("Enable notifications") }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Text("Bluetooth connection", style = MaterialTheme.typography.titleLarge)
-                        if (connections.isEmpty()) {
-                            Text("No connection events observed in this session.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else {
-                            connections.take(4).forEach { connection ->
-                                Text(connection.name + if (connection.connected) " · Connected" else " · Disconnected",
-                                    color = if (connection.connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(connection.detail, style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Text("Bluetooth discovery", style = MaterialTheme.typography.headlineSmall)
-                        Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        permissionMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Button(onClick = ::requestScanPermissions) { Text("Scan devices") }
-                            OutlinedButton(onClick = { discovery.stopScan() }) { Text("Stop") }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        if (devices.isEmpty()) {
-                            Text("No devices discovered yet. Keep your AirPods nearby and scan again.")
-                        } else {
-                            Text(devices.size.toString() + " device(s)")
-                            Spacer(Modifier.height(8.dp))
-                            LazyColumn(Modifier.weight(1f, fill = true), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(devices, key = { it.address }) { device ->
-                                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                                        Column(Modifier.padding(14.dp)) {
-                                            Text(device.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                            Text(when (device.confidence) {
-                                                MatchConfidence.APPLE_MANUFACTURER_DATA -> "Apple device signal · AirPods candidate (unverified)"
-                                                MatchConfidence.NAME_ONLY -> "Possible AirPods · name match only"
-                                                MatchConfidence.NONE -> if (device.isBonded) "Paired Bluetooth device" else "Bluetooth device"
-                                            }, color = if (device.isAirPodsCandidate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(if (device.isBonded) "Paired with this phone" else "Nearby", style = MaterialTheme.typography.labelSmall)
-                                            Text(device.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(device.address, style = MaterialTheme.typography.labelSmall)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Text("Add the AIRX Companion widget from your phone's home-screen widget picker.", style = MaterialTheme.typography.bodySmall)
-                        Text("Developed by Yasith Dissanayake", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            val scheme = darkColorScheme(
+                primary = AirxAccent,
+                secondary = AirxMint,
+                background = AirxBackground,
+                surface = AirxSurface,
+                surfaceVariant = AirxSurfaceRaised,
+                onBackground = androidx.compose.ui.graphics.Color(0xFFF3F6FC),
+                onSurface = androidx.compose.ui.graphics.Color(0xFFF3F6FC),
+                onSurfaceVariant = AirxMuted
+            )
+            MaterialTheme(colorScheme = scheme) {
+                Surface(Modifier.fillMaxSize(), color = AirxBackground) {
+                    AirxDashboard(
+                        telemetry = telemetry,
+                        lastConnected = lastConnected,
+                        connections = connections.toList(),
+                        devices = devices.toList(),
+                        status = status,
+                        permissionMessage = permissionMessage,
+                        onScan = ::requestScanPermissions,
+                        onStop = { discovery.stopScan() },
+                        onNotifications = ::requestNotificationPermission
+                    )
                 }
             }
         }
-    }
-
-    private fun percent(value: Int?): String = value?.let { it.toString() + "%" } ?: "—"
-
-    private fun EarDetectionState.displayLabel(): String = when (this) {
-        EarDetectionState.IN_EAR -> "One earbud in ear"
-        EarDetectionState.OUT_OF_EAR -> "Out of ear"
-        EarDetectionState.BOTH_IN_EAR -> "Both earbuds in ear"
-        EarDetectionState.UNKNOWN -> "Waiting for verified data"
-    }
-
-    private fun NoiseControlMode.displayLabel(): String = when (this) {
-        NoiseControlMode.OFF -> "Off"
-        NoiseControlMode.NOISE_CANCELLATION -> "Noise Cancellation"
-        NoiseControlMode.TRANSPARENCY -> "Transparency"
-        NoiseControlMode.ADAPTIVE -> "Adaptive"
-        NoiseControlMode.UNKNOWN -> "Waiting for verified data"
     }
 
     private fun requestNotificationPermission() {
@@ -206,4 +141,179 @@ class MainActivity : ComponentActivity() {
         if (::connectionMonitor.isInitialized) connectionMonitor.close()
         super.onDestroy()
     }
+}
+
+@Composable
+private fun AirxDashboard(
+    telemetry: AirPodsTelemetryState,
+    lastConnected: LastConnectedDevice?,
+    connections: List<BluetoothConnectionSnapshot>,
+    devices: List<DiscoveredBluetoothDevice>,
+    status: String,
+    permissionMessage: String?,
+    onScan: () -> Unit,
+    onStop: () -> Unit,
+    onNotifications: () -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(AirxBackground, androidx.compose.ui.graphics.Color(0xFF0D1421), AirxBackground))
+        ).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Text("AIRX", fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp, color = AirxAccent)
+                Text("Your AirPods. Unlocked.", style = MaterialTheme.typography.labelLarge, color = AirxMuted)
+            }
+            Surface(color = AirxSurfaceRaised, shape = RoundedCornerShape(50.dp)) {
+                Text("BETA  ·  ANDROID", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelSmall, color = AirxMint)
+            }
+        }
+
+        Column(
+            Modifier.fillMaxWidth().background(
+                Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF202D49), androidx.compose.ui.graphics.Color(0xFF17202F), AirxSurface))
+            ).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("YOUR COMPANION", style = MaterialTheme.typography.labelSmall, color = AirxMint, letterSpacing = 1.5.sp)
+                    Spacer(Modifier.height(5.dp))
+                    Text("Stay in sync.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("Connect your AirPods to explore available insights.", color = AirxMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                Text("◉", fontSize = 42.sp, color = AirxAccent)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatusPill("Bluetooth", "Ready")
+                StatusPill("Live data", if (telemetry.battery.hasAnyReading) "Receiving" else "Waiting")
+            }
+        }
+
+        SectionHeading("DEVICE STATUS", "Live companion overview")
+        Column(Modifier.fillMaxWidth().background(AirxSurface, RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Battery levels", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(if (telemetry.battery.hasAnyReading) "LIVE" else "NOT CONNECTED", style = MaterialTheme.typography.labelSmall, color = if (telemetry.battery.hasAnyReading) AirxMint else AirxMuted)
+            }
+            BatteryMeter("Left earbud", telemetry.battery.leftPercent)
+            BatteryMeter("Right earbud", telemetry.battery.rightPercent)
+            BatteryMeter("Charging case", telemetry.battery.casePercent)
+            Text(if (telemetry.battery.hasAnyReading) telemetry.battery.source else "Battery readings appear when a verified data source is connected.", style = MaterialTheme.typography.labelSmall, color = AirxMuted)
+            HorizontalDivider(color = AirxSurfaceRaised)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                InfoTile("EAR DETECTION", telemetry.earDetection.displayLabel(), Modifier.weight(1f))
+                InfoTile("NOISE CONTROL", telemetry.noiseControl.displayLabel(), Modifier.weight(1f))
+            }
+            Text("Status controls are read-only. Unsupported or unverified features stay unavailable.", style = MaterialTheme.typography.labelSmall, color = AirxMuted)
+            telemetry.lastIgnoredPacket?.let { Text("Packet ignored: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall) }
+        }
+
+        SectionHeading("RECENT DEVICE", "Connection history")
+        Column(Modifier.fillMaxWidth().background(AirxSurface, RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(lastConnected?.name ?: "No recent device", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(lastConnected?.let { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it.timestampMillis)) }
+                ?: "Your last Bluetooth connection will appear here.", style = MaterialTheme.typography.bodySmall, color = AirxMuted)
+            if (connections.isNotEmpty()) {
+                HorizontalDivider(color = AirxSurfaceRaised)
+                connections.take(3).forEach {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(it.name, style = MaterialTheme.typography.bodySmall)
+                        Text(if (it.connected) "Connected" else "Disconnected", color = if (it.connected) AirxMint else AirxMuted, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+
+        SectionHeading("DISCOVER", "Find nearby Bluetooth devices")
+        Column(Modifier.fillMaxWidth().background(AirxSurface, RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(status, style = MaterialTheme.typography.bodySmall, color = AirxMuted)
+            permissionMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = onScan, modifier = Modifier.weight(1f)) { Text("Scan devices") }
+                OutlinedButton(onClick = onStop) { Text("Stop") }
+            }
+            if (devices.isEmpty()) {
+                Text("No devices discovered yet. Keep your AirPods nearby and start a scan.", color = AirxMuted, style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text("${devices.size} device(s) found", style = MaterialTheme.typography.labelMedium, color = AirxMint)
+                devices.forEach { device ->
+                    Column(Modifier.fillMaxWidth().background(AirxSurfaceRaised, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(device.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(if (device.isBonded) "PAIRED" else "NEARBY", style = MaterialTheme.typography.labelSmall, color = AirxMuted)
+                        }
+                        Text(when (device.confidence) {
+                            MatchConfidence.APPLE_MANUFACTURER_DATA -> "Apple device signal · AirPods candidate (unverified)"
+                            MatchConfidence.NAME_ONLY -> "Possible AirPods · name match only"
+                            MatchConfidence.NONE -> if (device.isBonded) "Paired Bluetooth device" else "Bluetooth device"
+                        }, color = if (device.isAirPodsCandidate) AirxMint else AirxMuted, style = MaterialTheme.typography.bodySmall)
+                        Text(device.detail, color = AirxMuted, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+
+        OutlinedButton(onClick = onNotifications, modifier = Modifier.fillMaxWidth()) { Text("Enable connection notifications") }
+        Text("AIRX Companion  •  Developed by Yasith Dissanayake", Modifier.fillMaxWidth().padding(vertical = 8.dp), style = MaterialTheme.typography.labelSmall, color = AirxMuted)
+    }
+}
+
+@Composable
+private fun SectionHeading(eyebrow: String, title: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(eyebrow, style = MaterialTheme.typography.labelSmall, color = AirxMint, letterSpacing = 1.4.sp)
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun StatusPill(label: String, value: String) {
+    Surface(color = AirxSurfaceRaised, shape = RoundedCornerShape(50.dp)) {
+        Row(Modifier.padding(horizontal = 11.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = AirxMuted)
+            Text(value, style = MaterialTheme.typography.labelSmall, color = AirxMint, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun BatteryMeter(label: String, percent: Int?) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = AirxMuted)
+            Text(percent?.let { "$it%" } ?: "—", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        }
+        LinearProgressIndicator(
+            progress = { (percent ?: 0).coerceIn(0, 100) / 100f },
+            modifier = Modifier.fillMaxWidth().height(7.dp),
+            color = AirxMint,
+            trackColor = AirxSurfaceRaised
+        )
+    }
+}
+
+@Composable
+private fun InfoTile(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier.background(AirxSurfaceRaised, RoundedCornerShape(14.dp)).padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = AirxMuted)
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private fun EarDetectionState.displayLabel(): String = when (this) {
+    EarDetectionState.IN_EAR -> "One earbud in ear"
+    EarDetectionState.OUT_OF_EAR -> "Out of ear"
+    EarDetectionState.BOTH_IN_EAR -> "Both earbuds in ear"
+    EarDetectionState.UNKNOWN -> "Waiting for data"
+}
+
+private fun NoiseControlMode.displayLabel(): String = when (this) {
+    NoiseControlMode.OFF -> "Off"
+    NoiseControlMode.NOISE_CANCELLATION -> "Noise Cancellation"
+    NoiseControlMode.TRANSPARENCY -> "Transparency"
+    NoiseControlMode.ADAPTIVE -> "Adaptive"
+    NoiseControlMode.UNKNOWN -> "Waiting for data"
 }
