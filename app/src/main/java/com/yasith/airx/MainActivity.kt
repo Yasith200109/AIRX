@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
             connectionMonitor.start()
             discovery.startScan()
         } else {
-            permissionMessage = "Nearby Devices permission is needed to scan Bluetooth accessories."
+            permissionMessage = "Allow Nearby devices and Precise location to scan Bluetooth accessories."
             status = "Permission not granted."
         }
     }
@@ -127,7 +127,8 @@ class MainActivity : ComponentActivity() {
 
     private fun requestScanPermissions() {
         val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-            arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+            arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         val missing = permissions.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isEmpty()) {
@@ -251,6 +252,7 @@ private fun AirxDashboard(
                             MatchConfidence.NONE -> if (device.isBonded) "Paired Bluetooth device" else "Bluetooth device"
                         }, color = if (device.isAirPodsCandidate) AirxMint else AirxMuted, style = MaterialTheme.typography.bodySmall)
                         Text(device.detail, color = AirxMuted, style = MaterialTheme.typography.labelSmall)
+                        device.advertisement?.let { Text(it, color = AirxMuted, style = MaterialTheme.typography.labelSmall) }
                     }
                 }
             }
