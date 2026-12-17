@@ -24,7 +24,8 @@ sealed interface TransportResult {
 enum class AccessoryChannel {
     BLE_ADVERTISEMENT,
     CLASSIC_BLUETOOTH,
-    AAP_L2CAP
+    AAP_L2CAP,
+    LE_L2CAP_COC
 }
 
 /** Describes a channel's implementation state; declaring a channel does not imply it is usable. */
