@@ -55,20 +55,29 @@ class AndroidLeCocTransport(
 
         io.execute {
             var candidate: BluetoothSocket? = null
+            var resultDelivered = false
             try {
                 val device: BluetoothDevice = adapter.getRemoteDevice(deviceAddress)
                 candidate = device.createL2capChannel(remotePsm)
                 candidate.connect()
                 socket = candidate
                 connected = true
+                resultDelivered = true
                 continuation.resume(TransportResult.Success)
                 readLoop(candidate)
-            } catch (security: SecurityException) {
-                try { candidate?.close() } catch (_: IOException) { }
-                continuation.resume(TransportResult.Failure("Bluetooth connect permission is missing.", security))
             } catch (error: Exception) {
                 try { candidate?.close() } catch (_: IOException) { }
-                continuation.resume(TransportResult.Failure("LE L2CAP CoC connection failed: " + (error.message ?: error.javaClass.simpleName), error))
+                connected = false
+                if (resultDelivered) {
+                    listener?.onDisconnected(error)
+                } else {
+                    val message = if (error is SecurityException) {
+                        "Bluetooth connect permission is missing."
+                    } else {
+                        "LE L2CAP CoC connection failed: " + (error.message ?: error.javaClass.simpleName)
+                    }
+                    continuation.resume(TransportResult.Failure(message, error))
+                }
             }
         }
     }
@@ -77,7 +86,7 @@ class AndroidLeCocTransport(
         val buffer = ByteArray(1024)
         try {
             val input = activeSocket.inputStream
-            while (connected && !activeSocket.isClosed) {
+            while (connected && activeSocket.isConnected) {
                 val count = input.read(buffer)
                 if (count < 0) break
                 if (count > 0) listener?.onPayload(buffer.copyOf(count))
@@ -94,7 +103,7 @@ class AndroidLeCocTransport(
 
     override suspend fun write(payload: ByteArray): TransportResult = suspendCoroutine { continuation ->
         val activeSocket = socket
-        if (!connected || activeSocket == null || activeSocket.isClosed) {
+        if (!connected || activeSocket == null || !activeSocket.isConnected) {
             continuation.resume(TransportResult.Failure("LE L2CAP CoC is not connected."))
             return@suspendCoroutine
         }
