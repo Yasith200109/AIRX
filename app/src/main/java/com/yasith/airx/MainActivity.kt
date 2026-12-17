@@ -21,6 +21,10 @@ import com.yasith.airx.device.BatterySnapshot
 import com.yasith.airx.device.LastConnectedDevice
 import com.yasith.airx.device.LastConnectedStore
 import com.yasith.airx.notification.AirXNotificationManager
+import com.yasith.airx.protocol.AirPodsTelemetryController
+import com.yasith.airx.protocol.AirPodsTelemetryState
+import com.yasith.airx.device.EarDetectionState
+import com.yasith.airx.device.NoiseControlMode
 import java.text.DateFormat
 import java.util.Date
 
@@ -30,6 +34,8 @@ class MainActivity : ComponentActivity() {
     private var status by mutableStateOf("Ready to scan.")
     private var permissionMessage by mutableStateOf<String?>(null)
     private var lastConnected by mutableStateOf<LastConnectedDevice?>(null)
+    private val telemetryController = AirPodsTelemetryController()
+    private var telemetry by mutableStateOf(AirPodsTelemetryState())
     private lateinit var discovery: BluetoothDiscoveryManager
     private lateinit var connectionMonitor: BluetoothConnectionMonitor
     private lateinit var lastConnectedStore: LastConnectedStore
@@ -54,6 +60,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         lastConnectedStore = LastConnectedStore(this)
         lastConnected = lastConnectedStore.read()
+        telemetryController.observe { snapshot -> runOnUiThread { telemetry = snapshot } }
         notifications = AirXNotificationManager(this)
         discovery = BluetoothDiscoveryManager(this, { found ->
             runOnUiThread { devices.clear(); devices.addAll(found) }
@@ -81,12 +88,15 @@ class MainActivity : ComponentActivity() {
                         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("Battery", fontWeight = FontWeight.SemiBold)
-                                Text("Left: —    Right: —    Case: —", style = MaterialTheme.typography.bodyMedium)
-                                Text(BatterySnapshot().note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Left: " + percent(telemetry.battery.leftPercent) + "    Right: " + percent(telemetry.battery.rightPercent) + "    Case: " + percent(telemetry.battery.casePercent), style = MaterialTheme.typography.bodyMedium)
+                                Text(if (telemetry.battery.hasAnyReading) telemetry.battery.source else telemetry.battery.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 HorizontalDivider()
-                                Text("Ear detection: Not available yet")
-                                Text("Noise control: Protocol not validated")
+                                Text("Ear detection: " + telemetry.earDetection.displayLabel())
+                                Text("Noise control: " + telemetry.noiseControl.displayLabel())
+                                Text("Controls are read-only; AIRX does not send unverified mode commands.")
                                 Text("Gesture controls / Adaptive Audio / Conversation Awareness: Not validated for Android.")
+                                telemetry.lastIgnoredPacket?.let { Text("Last packet ignored: " + it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                                Text("Live telemetry source: " + telemetry.source, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                         Spacer(Modifier.height(14.dp))
@@ -154,6 +164,23 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun percent(value: Int?): String = value?.let { it.toString() + "%" } ?: "—"
+
+    private fun EarDetectionState.displayLabel(): String = when (this) {
+        EarDetectionState.IN_EAR -> "One earbud in ear"
+        EarDetectionState.OUT_OF_EAR -> "Out of ear"
+        EarDetectionState.BOTH_IN_EAR -> "Both earbuds in ear"
+        EarDetectionState.UNKNOWN -> "Waiting for verified data"
+    }
+
+    private fun NoiseControlMode.displayLabel(): String = when (this) {
+        NoiseControlMode.OFF -> "Off"
+        NoiseControlMode.NOISE_CANCELLATION -> "Noise Cancellation"
+        NoiseControlMode.TRANSPARENCY -> "Transparency"
+        NoiseControlMode.ADAPTIVE -> "Adaptive"
+        NoiseControlMode.UNKNOWN -> "Waiting for verified data"
     }
 
     private fun requestNotificationPermission() {
