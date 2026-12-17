@@ -62,12 +62,20 @@ This roadmap separates code completion from real-device verification. A feature 
 **Phase 07 status:** implementation foundation and automated tests are complete. Actual AirPods AAP connectivity is not complete: Android's public createL2capChannel() API is LE-only and requires a remote dynamic PSM. It is not a replacement for the community-researched Classic AAP L2CAP channel (commonly referenced as PSM 0x1001). No Pro 3 transport or packet capture has been verified.
 
 ## Phase 08 — Live telemetry and device controls
-- [ ] Connect verified transport to protocol framing and decoder
-- [ ] Live left / right / case battery readings
-- [ ] Live wear / ear detection
-- [ ] Noise-control mode commands and state confirmation
-- [ ] Model- and firmware-specific capability gating
+- [x] Add a telemetry state controller that applies decoded events to observable app state
+- [x] Keep malformed / unknown packets from overwriting the last valid telemetry
+- [x] Add unit tests for battery, ear-detection, noise-state updates, and observers
+- [x] Connect telemetry state to the companion dashboard with honest unavailable states
+- [x] Display packet rejection diagnostics without inventing readings
+- [ ] Connect a real, verified AirPods transport to a model-specific packet framer
+- [ ] Validate live left / right / case battery readings on named hardware and firmware
+- [ ] Validate live wear / ear detection on physical AirPods
+- [ ] Implement noise-control commands only after command format and model support are verified
+- [ ] Confirm noise-control state changes on physical hardware
+- [ ] Model- and firmware-specific live capability gating
 - [ ] Physical-device tests and regression fixtures
+
+**Phase 08 status:** the telemetry state pipeline, dashboard binding, and automated tests are implemented. This is not yet end-to-end live AirPods telemetry: Phase 07 has no verified AirPods transport, and no Pro 3 packet capture or command format has been validated. The dashboard therefore remains in an explicit waiting/unavailable state until verified packets are supplied. No noise-control commands are sent.
 
 ## Phase 09 — Universal compatibility
 - [ ] Validate AirPods 1 / 2 / 3 / 4 / 4 ANC
