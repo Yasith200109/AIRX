@@ -91,10 +91,15 @@ This roadmap separates code completion from real-device verification. A feature 
 **Phase 09 status:** software compatibility foundation, model recognition tests, firmware profile gating, and compatibility documentation are implemented. Universal physical compatibility is not yet verified. The only protocol profile is a community-reference entry for AirPods Pro 2 USB-C firmware 7A305; it does not unlock live features.
 
 ## Phase 10 — Premium UI/UX
-- [ ] Redesign dashboard around connected-device state
-- [ ] Model-specific device presentation and battery visuals
-- [ ] Accessible states, animations, and error recovery
-- [ ] Refine widgets and notifications
+- [x] Redesign dashboard with a device-focused hero, status overview, connection history, and discovery sections
+- [x] Add dedicated left / right / case battery meters with explicit waiting-for-data states
+- [x] Improve readable hierarchy, contrast, status labels, permission feedback, and scan empty/error states
+- [x] Refresh the home-screen widget visual design and make it open the AIRX dashboard when tapped
+- [x] Keep connection notifications clearly described as Bluetooth transport events rather than claiming verified AirPods protocol connectivity
+- [ ] Add model-specific device artwork / presentation after reliable model identification is available
+- [ ] Add motion design and complete TalkBack / large-font accessibility testing
+
+**Phase 10 status:** the premium dashboard, battery visualization states, clearer discovery and permission feedback, and refreshed interactive widget are implemented. The UI intentionally does not invent device-specific battery data or imply that a Bluetooth connection proves live AirPods protocol access. Animation and physical accessibility testing remain for the polish pass.
 
 ## Phase 11 — Release preparation
 - [ ] Accessibility and UI polish review
