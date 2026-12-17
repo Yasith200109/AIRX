@@ -8,7 +8,7 @@ import org.junit.Test
 
 class AirPodsProtocolDecoderTest {
     @Test fun decodesDocumentedThreeComponentBatteryNotification() {
-        val packet = bytes("04 00 04 00 04 00 03 02 01 64 02 01 04 01 63 01 01 08 01 11 02 01")
+        val packet = bytes("04 00 04 00 04 00 03 04 01 64 02 01 02 01 63 01 01 08 01 11 02 01")
         val result = AirPodsProtocolDecoder.decode(packet) as DecodeResult.Event
         val battery = result.value as AirPodsProtocolEvent.Battery
         assertEquals(100, battery.snapshot.leftPercent)
