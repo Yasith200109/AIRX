@@ -17,7 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yasith.airx.bluetooth.*
-import com.yasith.airx.device.BatterySnapshot
 import com.yasith.airx.device.LastConnectedDevice
 import com.yasith.airx.device.LastConnectedStore
 import com.yasith.airx.notification.AirXNotificationManager
@@ -94,10 +93,7 @@ class MainActivity : ComponentActivity() {
                                 Text("Ear detection: " + telemetry.earDetection.displayLabel())
                                 Text("Noise control: " + telemetry.noiseControl.displayLabel())
                                 Text("Controls are read-only; AIRX does not send unverified mode commands.")
-                                Text("Controls are read-only; AIRX does not send unverified mode commands.")
                                 Text("Gesture controls / Adaptive Audio / Conversation Awareness: Not validated for Android.")
-                                telemetry.lastIgnoredPacket?.let { Text("Last packet ignored: " + it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                                Text("Live telemetry source: " + telemetry.source, style = MaterialTheme.typography.labelSmall)
                                 telemetry.lastIgnoredPacket?.let { Text("Last packet ignored: " + it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                                 Text("Live telemetry source: " + telemetry.source, style = MaterialTheme.typography.labelSmall)
                             }
